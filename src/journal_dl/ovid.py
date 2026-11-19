@@ -78,6 +78,32 @@ def wait_ready(page, ms=1500):
     check_auth(page)
 
 
+NAV_WAIT_S = 90
+
+
+def wait_for(page, done, timeout_s=None):
+    """After a click that loads another page: wait until done() is true, then for the page to settle.
+    wait_ready() alone is not enough: right after the click the old page is still there and already loaded,
+    so it returns at once and the check would read the page we came from (issue #18). Errors while the tab
+    is between pages count as "not there yet". Returns done()'s final answer."""
+    import time
+    end = time.monotonic() + (NAV_WAIT_S if timeout_s is None else timeout_s)
+    while True:
+        try:
+            if done():
+                wait_ready(page)
+                return True
+        except AuthRequired:
+            raise
+        except Exception:
+            pass
+        if time.monotonic() >= end:
+            break
+        page.wait_for_timeout(500)
+    wait_ready(page)
+    return bool(done())
+
+
 # ---------------------------------------------------------------- journal & issue list
 def journal_info(page):
     txt = page.inner_text("body")
@@ -205,8 +231,7 @@ def open_issue(page, issue):
     if not cand:
         raise AdapterError(f"issue link not found: {issue['link_text']} / {issue['link_title']}")
     cand[0].click()
-    wait_ready(page)
-    if not on_issue(page, issue):
+    if not wait_for(page, lambda: on_issue(page, issue)):
         raise AdapterError(f"opened issue heading {heading(page)!r} != expected {issue['link_title']}")
 
 
@@ -241,8 +266,7 @@ def go_results_page(page, n):
     if not link.count():
         raise AdapterError(f"results page {n} link not shown")
     link.first.click()
-    wait_ready(page)
-    if current_results_page(page) != n:
+    if not wait_for(page, lambda: current_results_page(page) == n):
         raise AdapterError(f"tried results page {n}, got {current_results_page(page)}")
 
 
@@ -254,8 +278,7 @@ def next_results_page(page):
         return False
     before = current_results_page(page)
     nxt.first.click()
-    wait_ready(page)
-    if current_results_page(page) != before + 1:
+    if not wait_for(page, lambda: current_results_page(page) == before + 1):
         raise AdapterError(f"Next Page did not advance (still {current_results_page(page)})")
     return True
 

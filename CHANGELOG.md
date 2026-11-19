@@ -7,6 +7,11 @@
   link opens Ovid in a new tab, and journal-dl only noticed new tabs while it was doing something else in
   the browser. While it waited it did nothing else, so it never saw the Ovid tab and sat there for the full
   30 minutes. It now notices the tab within a few seconds and carries on.
+- **Ovid issues that load slowly no longer stop the run with "opened issue heading ... != expected ..."**
+  (#18). After clicking an issue, journal-dl waited a fixed 1.5 seconds and then checked the heading; when
+  Ovid took longer, it read the issue it had just left and gave up. It now waits until the issue it asked
+  for is on screen (up to 90 seconds). The same goes for the "Next Page" and page-number links in issues
+  with more than 50 articles.
 
 ## 1.1.5 - 2026-11-13
 
