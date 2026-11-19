@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- **"Opening Ovid through the library" no longer waits forever once Ovid is open** (#17). The library's
+  link opens Ovid in a new tab, and journal-dl only noticed new tabs while it was doing something else in
+  the browser. While it waited it did nothing else, so it never saw the Ovid tab and sat there for the full
+  30 minutes. It now notices the tab within a few seconds and carries on.
+
 ## 1.1.5 - 2026-11-13
 
 ### Fixes

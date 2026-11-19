@@ -137,7 +137,7 @@ class OvidSite(Site):
                       "(waiting up to 30 min). Tip: --setup can store your library's address.")
         end = time.monotonic() + SIGNIN_WAIT_S
         while time.monotonic() < end:
-            time.sleep(2)
+            browser.pause(ctx, 2)         # not time.sleep: Playwright must take in the tab the library opens
             tab = self._tab(ctx)          # watch every tab: the first one can be swapped for another
             if tab:
                 try:

@@ -267,6 +267,25 @@ _opened = []                    # tabs this process opened (see new_tab)
 BLANK = ("about:blank", "chrome://newtab", "chrome://new-tab-page", "edge://newtab", "chrome-search://")
 
 
+def pause(ctx, seconds):
+    """Wait `seconds` while Playwright keeps taking in browser events. Its sync API only learns about new
+    tabs and new addresses while one of its calls runs, so a loop that just sleeps and reads ctx.pages or
+    page.url never sees a tab the site opened (issue #17). Waits on an open tab; with none left, sleeps and
+    then makes one round trip so the events are taken in."""
+    for pg in reversed(ctx.pages):
+        try:
+            if not pg.is_closed():
+                pg.wait_for_timeout(seconds * 1000)
+                return
+        except Exception:
+            pass
+    time.sleep(seconds)
+    try:
+        ctx.cookies("about:blank")
+    except Exception:
+        pass
+
+
 def new_tab(ctx):
     """ctx.new_page(), remembered so tidy_tabs() closes it once the command is done with it."""
     pg = ctx.new_page()
