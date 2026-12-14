@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.6 - 2026-12-14
 
 ### Fixes
 - **"Opening Ovid through the library" no longer waits forever once Ovid is open** (#17). The library's
